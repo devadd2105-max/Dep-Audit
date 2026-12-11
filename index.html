@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dep-Audit: Finds package versions with known flaws, and known malicious packages, in Python and JavaScript projects</title>
+<meta name="description" content="Most of the code in an app comes from other people&#x27;s packages, and attackers know it (MITRE ATT&amp;CK T1195.001). Dep-Audit reads lock files and pinned requirements, checks every exact version against an offline copy of the OSV advisory database, and gives the flaws, their severity and the lowest version that fixes them. It is the dependencies layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<meta name="author" content="Balamurugan Devadarshan">
+<meta name="theme-color" content="#060b1f">
+<meta property="og:title" content="Dep-Audit: Finds package versions with known flaws, and known malicious packages, in Python and JavaScript projects">
+<meta property="og:description" content="Most of the code in an app comes from other people&#x27;s packages, and attackers know it (MITRE ATT&amp;CK T1195.001). Dep-Audit reads lock files and pinned requirements, checks every exact version against an offline copy of the OSV advisory database, and gives the flaws, their severity and the lowest version that fixes them. It is the dependencies layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/terminal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="who" href="https://devadd2105-max.github.io/"><span class="logo">BD</span><span><b>devadarshan</b>@sec:~/dep-audit</span></a>
+  <nav class="nav" aria-label="On this page"><a href="#finds">what it checks</a><a href="#run">run it</a><a href="#results">results</a><a href="#limits">limits</a><a href="#safety">safety</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="term">
+    <div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>~/dep-audit — bash</span></div>
+    <div class="body">
+      <p class="prompt" aria-hidden="true"><b>$</b> ./dep-audit --about<span class="cursor"></span></p>
+      <h1>Dep-Audit</h1>
+      <p class="tagline">Finds package versions with known flaws, and known malicious packages, in Python and JavaScript projects</p>
+      <p class="summary">Most of the code in an app comes from other people's packages, and attackers know it (MITRE ATT&amp;CK T1195.001). Dep-Audit reads lock files and pinned requirements, checks every exact version against an offline copy of the OSV advisory database, and gives the flaws, their severity and the lowest version that fixes them. It is the dependencies layer of a defence-in-depth set. Python 3.10+ with no other packages.</p>
+      <ul class="chips" aria-label="ATT&amp;CK techniques and tools"><li>Supply chain security</li><li>PyPI and npm</li><li>OSV advisories</li><li>Python stdlib only</li></ul>
+      <div class="actions">
+        <a class="btn pri" href="https://github.com/devadd2105-max/Dep-Audit">View the code</a>
+        <a class="btn sec" href="#run">Run it</a>
+      </div>
+    </div>
+  </div>
+  <ul class="stats" aria-label="Key results"><li class="stat"><div class="v">221/221</div><div class="l">npm audit advisories matched</div><div class="n">OWASP NodeGoat</div></li><li class="stat"><div class="v">4,735/4,735</div><div class="l">bad pins found</div><div class="n">held-out practice projects</div></li><li class="stat"><div class="v">2.6M</div><div class="l">version checks agreeing with OSV</div><div class="n">97.4% of held-out checks</div></li><li class="stat"><div class="v">3/10</div><div class="l">hard cases right</div><div class="n">the limits, shown</div></li></ul>
+  <section id="finds" aria-labelledby="h-finds"><h2 id="h-finds">what it checks</h2><div class="tbl"><table><thead><tr><th scope="col">Check</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>Known flaws</td><td>Each exact version against every OSV advisory, using PEP 440 or semver ordering and the published version lists</td></tr><tr><td>Malicious packages</td><td>OSV's MAL- records for hijacked and typo-squat packages. Always <strong>high</strong></td></tr><tr><td>Severity</td><td>GitHub's level, else the CVSS 3.x score worked out from the vector</td></tr><tr><td>Fix version</td><td>The lowest version that none of the matching advisories affect</td></tr><tr><td>Nine file formats</td><td>requirements, poetry, uv, Pipfile, package-lock v1 to v3, yarn classic and Berry, pnpm</td></tr><tr><td>Ranges and links</td><td>Listed as unchecked, because the installed version cannot be known</td></tr></tbody></table></div></section><section id="run" aria-labelledby="h-run"><h2 id="h-run">run it</h2><pre><code><span class="cm"># once: OSV&#x27;s free export files, then build the offline copy</span>
+<span class="p">$ </span>python -m depaudit update-db PyPI.zip npm.zip
+<span class="p">$ </span>python -m depaudit scan path/to/project
+<span class="p">$ </span>python -m depaudit scan package-lock.json --format alerts
+<span class="p">$ </span>python -m depaudit evaluate heldout
+<span class="p">$ </span>python -m depaudit hard</code></pre><ul class="log"><li><span class="tag warn">HIGH</span><span>fsevents 1.2.9 is a known malicious package (MAL-2023-462)</span></li><li><span class="tag warn">HIGH</span><span>bson 1.0.9 has 2 known flaws (critical). Upgrade to 1.1.4 or later</span></li><li><span class="tag info">MEDIUM</span><span>requests 2.28.2 has 4 known flaws. Upgrade to 2.33.0 or later</span></li><li><span class="tag ok">NOTE</span><span>16 dependencies have only a range, so the installed version is unknown</span></li></ul></section><section id="results" aria-labelledby="h-results"><h2 id="h-results">results</h2><div class="tbl"><table><thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead><tbody><tr><td>OWASP NodeGoat vs npm audit</td><td>Same 84 flawed packages, all 221 advisories matched, none extra</td></tr><tr><td>OWASP PyGoat</td><td>12 high, 3 medium out of 32 pins</td></tr><tr><td>Version logic vs OSV's own lists, held out</td><td>2,600,483 of 2,671,254 agree; 44 missed by ranges, all caught by the lists</td></tr><tr><td>Practice projects, held out</td><td>4,735 of 4,735 bad pins, 0 safe pins flagged</td></tr><tr><td>Damaged files</td><td>1,500 projects, 0 crashes</td></tr></tbody></table></div><p>The practice projects test the file readers; the version logic is checked separately against OSV's own answers, and the real-world check is against npm's own audit tool.</p></section><section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">limits</h2><div class="tbl"><table><thead><tr><th scope="col">Case</th><th scope="col">Should warn?</th><th scope="col">Right?</th></tr></thead><tbody><tr><td>Plain old pin: lodash 4.17.15</td><td>yes</td><td>yes</td></tr><tr><td>Hijacked package: flatmap-stream 0.1.1</td><td>yes</td><td>yes</td></tr><tr><td>Test-only tool, scanned with --no-dev</td><td>no</td><td>yes</td></tr><tr><td>Range only, no lock file</td><td>yes</td><td>no</td></tr><tr><td>Library copied into the repo</td><td>yes</td><td>no</td></tr><tr><td>Installed from a git link</td><td>yes</td><td>no</td></tr><tr><td>Typo-squat nobody has reported</td><td>yes</td><td>no</td></tr><tr><td>Flaw newer than the database</td><td>yes</td><td>no</td></tr><tr><td>Distro build with fixes backported</td><td>no</td><td>no</td></tr><tr><td>Flawed function never called</td><td>no</td><td>no</td></tr></tbody></table></div><div class="callout">A finding means this version has a flaw, not that you can be attacked: Dep-Audit cannot tell whether your code calls the flawed function. Rebuild the database often, and commit lock files.</div></section><section id="safety" aria-labelledby="h-safety"><h2 id="h-safety">safety</h2><p>Reads text files only. It never installs, imports or runs a package, and never contacts a registry or advisory service. The practice projects are names and version numbers, with no package code.</p></section>
+</main>
+<footer><div class="wrap">
+  <span>Built by Balamurugan <b>Devadarshan</b></span>
+  <span><a href="https://devadd2105-max.github.io/">Portfolio</a> · <a href="https://github.com/devadd2105-max/Dep-Audit">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

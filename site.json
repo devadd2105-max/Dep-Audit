@@ -1,0 +1,239 @@
+{
+ "name": "Dep-Audit",
+ "slug": "dep-audit",
+ "repo": "devadd2105-max/Dep-Audit",
+ "tagline": "Finds package versions with known flaws, and known malicious packages, in Python and JavaScript projects",
+ "banner_tagline": "what your project pulls in",
+ "summary": "Most of the code in an app comes from other people's packages, and attackers know it (MITRE ATT&CK T1195.001). Dep-Audit reads lock files and pinned requirements, checks every exact version against an offline copy of the OSV advisory database, and gives the flaws, their severity and the lowest version that fixes them. It is the dependencies layer of a defence-in-depth set. Python 3.10+ with no other packages.",
+ "chips": [
+  "Supply chain security",
+  "PyPI and npm",
+  "OSV advisories",
+  "Python stdlib only"
+ ],
+ "stats": [
+  {
+   "value": "221/221",
+   "label": "npm audit advisories matched",
+   "note": "OWASP NodeGoat"
+  },
+  {
+   "value": "4,735/4,735",
+   "label": "bad pins found",
+   "note": "held-out practice projects"
+  },
+  {
+   "value": "2.6M",
+   "label": "version checks agreeing with OSV",
+   "note": "97.4% of held-out checks"
+  },
+  {
+   "value": "3/10",
+   "label": "hard cases right",
+   "note": "the limits, shown"
+  }
+ ],
+ "sections": [
+  {
+   "id": "finds",
+   "title": "what it checks",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Check",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "Known flaws",
+       "Each exact version against every OSV advisory, using PEP 440 or semver ordering and the published version lists"
+      ],
+      [
+       "Malicious packages",
+       "OSV's MAL- records for hijacked and typo-squat packages. Always **high**"
+      ],
+      [
+       "Severity",
+       "GitHub's level, else the CVSS 3.x score worked out from the vector"
+      ],
+      [
+       "Fix version",
+       "The lowest version that none of the matching advisories affect"
+      ],
+      [
+       "Nine file formats",
+       "requirements, poetry, uv, Pipfile, package-lock v1 to v3, yarn classic and Berry, pnpm"
+      ],
+      [
+       "Ranges and links",
+       "Listed as unchecked, because the installed version cannot be known"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "title": "run it",
+   "blocks": [
+    {
+     "type": "code",
+     "lines": [
+      "# once: OSV's free export files, then build the offline copy",
+      "$ python -m depaudit update-db PyPI.zip npm.zip",
+      "$ python -m depaudit scan path/to/project",
+      "$ python -m depaudit scan package-lock.json --format alerts",
+      "$ python -m depaudit evaluate heldout",
+      "$ python -m depaudit hard"
+     ]
+    },
+    {
+     "type": "log",
+     "items": [
+      {
+       "tag": "warn",
+       "label": "HIGH",
+       "text": "fsevents 1.2.9 is a known malicious package (MAL-2023-462)"
+      },
+      {
+       "tag": "warn",
+       "label": "HIGH",
+       "text": "bson 1.0.9 has 2 known flaws (critical). Upgrade to 1.1.4 or later"
+      },
+      {
+       "tag": "info",
+       "label": "MEDIUM",
+       "text": "requests 2.28.2 has 4 known flaws. Upgrade to 2.33.0 or later"
+      },
+      {
+       "tag": "ok",
+       "label": "NOTE",
+       "text": "16 dependencies have only a range, so the installed version is unknown"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "title": "results",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Test",
+      "Result"
+     ],
+     "num": [],
+     "rows": [
+      [
+       "OWASP NodeGoat vs npm audit",
+       "Same 84 flawed packages, all 221 advisories matched, none extra"
+      ],
+      [
+       "OWASP PyGoat",
+       "12 high, 3 medium out of 32 pins"
+      ],
+      [
+       "Version logic vs OSV's own lists, held out",
+       "2,600,483 of 2,671,254 agree; 44 missed by ranges, all caught by the lists"
+      ],
+      [
+       "Practice projects, held out",
+       "4,735 of 4,735 bad pins, 0 safe pins flagged"
+      ],
+      [
+       "Damaged files",
+       "1,500 projects, 0 crashes"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "The practice projects test the file readers; the version logic is checked separately against OSV's own answers, and the real-world check is against npm's own audit tool."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "limits",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Case",
+      "Should warn?",
+      "Right?"
+     ],
+     "rows": [
+      [
+       "Plain old pin: lodash 4.17.15",
+       "yes",
+       "yes"
+      ],
+      [
+       "Hijacked package: flatmap-stream 0.1.1",
+       "yes",
+       "yes"
+      ],
+      [
+       "Test-only tool, scanned with --no-dev",
+       "no",
+       "yes"
+      ],
+      [
+       "Range only, no lock file",
+       "yes",
+       "no"
+      ],
+      [
+       "Library copied into the repo",
+       "yes",
+       "no"
+      ],
+      [
+       "Installed from a git link",
+       "yes",
+       "no"
+      ],
+      [
+       "Typo-squat nobody has reported",
+       "yes",
+       "no"
+      ],
+      [
+       "Flaw newer than the database",
+       "yes",
+       "no"
+      ],
+      [
+       "Distro build with fixes backported",
+       "no",
+       "no"
+      ],
+      [
+       "Flawed function never called",
+       "no",
+       "no"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "text": "A finding means this version has a flaw, not that you can be attacked: Dep-Audit cannot tell whether your code calls the flawed function. Rebuild the database often, and commit lock files."
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "safety",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Reads text files only. It never installs, imports or runs a package, and never contacts a registry or advisory service. The practice projects are names and version numbers, with no package code."
+    }
+   ]
+  }
+ ]
+}
